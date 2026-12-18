@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로또 6/45 주간 추천번호 TOP 5</title>
+  <meta name="description" content="매주 자동 갱신되는 로또 6/45 추천 번호 5세트와 최근 100회 출현 빈도(핫/콜드 번호) 분석을 확인하세요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8f2;
+      --ink: #1f2a1f;
+      --muted: #5f6f63;
+      --card: #ffffff;
+      --line: #dbe6d8;
+      --green: #2f7d4f;
+      --green-dark: #1f5c39;
+      --soft: #f3f8f1;
+      --shadow: 0 12px 30px rgba(31, 42, 31, 0.08);
+      --radius: 20px;
+      --hot: #d95f4a;
+      --cold: #4a86c8;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, #dcedd6 0%, transparent 70%),
+        radial-gradient(900px 400px at 90% 0%, #f3ecd8 0%, transparent 70%),
+        var(--bg);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; }
+
+    .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--green) 0%, #5aa86f 100%);
+      border-radius: 16px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 26px; box-shadow: 0 8px 18px rgba(47, 125, 79, 0.25); flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
+    .brand h1 span { color: var(--green); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .meta-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge { background: #fff; border: 1px solid var(--line); padding: 10px 16px; border-radius: 14px; box-shadow: 0 4px 10px rgba(31,42,31,0.04); }
+    .badge .label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .badge .value { font-size: 15px; font-weight: 700; color: var(--green-dark); }
+    .badge .value.small { font-size: 13px; color: #3e5a46; }
+
+    .hero { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 32px 32px 28px; box-shadow: var(--shadow); margin-bottom: 24px; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; top: -80px; right: -80px; width: 220px; height: 220px; background: radial-gradient(circle, #f6edcf 0%, transparent 70%); pointer-events: none; }
+    .hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--green); background: #eef7f0; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .eyebrow .dot { width: 7px; height: 7px; background: #4caf6a; border-radius: 50%; box-shadow: 0 0 0 4px rgba(76, 175, 106, 0.15); }
+    .hero h2 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.25; }
+    .hero .sub { margin: 10px 0 0; color: var(--muted); font-size: 14px; max-width: 720px; }
+    .hero .sub strong { color: #425748; }
+    .update-note { text-align: right; font-size: 12px; color: var(--muted); min-width: 220px; }
+    .update-note strong { display: block; font-size: 16px; color: var(--ink); margin-top: 4px; }
+    .update-note .pill { display: inline-block; margin-top: 8px; padding: 5px 10px; background: #f4f8f2; border: 1px solid #e3ece0; border-radius: 999px; font-size: 11px; color: #55705d; font-weight: 600; }
+
+    .reco-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+    .reco-item { display: grid; grid-template-columns: 72px 1fr 210px; gap: 16px; align-items: center; padding: 16px 18px; background: linear-gradient(180deg, #fbfdf9 0%, #f5f9f2 100%); border: 1px solid #e4ece0; border-radius: 18px; }
+    .reco-item.top1 { background: linear-gradient(180deg, #fbfdf8 0%, #f1f8ea 100%); border-color: #cfe2c8; box-shadow: 0 6px 16px rgba(47, 125, 79, 0.06); }
+    .rank { display: flex; align-items: center; gap: 10px; }
+    .rank-num { width: 40px; height: 40px; border-radius: 12px; background: #eaf2e7; color: var(--green-dark); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+    .reco-item.top1 .rank-num { background: linear-gradient(135deg, #3a8f5a, #2f7d4f); color: #fff; box-shadow: 0 4px 10px rgba(47,125,79,0.25); }
+    .rank-label { font-size: 12px; color: var(--muted); font-weight: 600; line-height: 1.3; }
+    .rank-label strong { display: block; color: var(--ink); font-size: 13px; }
+
+    .balls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 58px; }
+    .ball { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: 800; color: #fff; position: relative; box-shadow: inset 0 -5px 10px rgba(0,0,0,0.18), inset 0 5px 8px rgba(255,255,255,0.35), 0 6px 12px rgba(0,0,0,0.10); font-variant-numeric: tabular-nums; user-select: none; flex-shrink: 0; }
+    .ball::before { content: ""; position: absolute; top: 8px; left: 12px; width: 14px; height: 8px; background: rgba(255,255,255,0.55); border-radius: 50%; transform: rotate(-10deg); }
+    .ball.pop { animation: pop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+    @keyframes pop { 0% { transform: translateY(14px) scale(0.7); opacity: 0; } 60% { transform: translateY(-3px) scale(1.04); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    .ball.n1 { background: linear-gradient(180deg, #f6d76a 0%, #e6b422 100%); color: #5a4200; text-shadow: 0 1px 0 rgba(255,255,255,0.3); }
+    .ball.n10 { background: linear-gradient(180deg, #6fb9f2 0%, #3a8fd6 100%); }
+    .ball.n20 { background: linear-gradient(180deg, #f28b8b 0%, #e05a5a 100%); }
+    .ball.n30 { background: linear-gradient(180deg, #9a9a9a 0%, #6f6f6f 100%); }
+    .ball.n40 { background: linear-gradient(180deg, #8fd96a 0%, #5fb83a 100%); }
+
+    .score-col { text-align: right; }
+    .score-badge { display: inline-block; padding: 6px 12px; background: #fff; border: 1px solid #dbe8d7; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--green-dark); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .reco-item.top1 .score-badge { background: #eef7ef; border-color: #beddc5; }
+    .score-meta { font-size: 11px; color: #728275; line-height: 1.6; }
+    .match-tags { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700; border: 1px solid transparent; }
+    .tag.hot { background: #fff1ee; color: #c04a36; border-color: #f2d3cd; }
+    .tag.cold { background: #eef5ff; color: #3f6fa8; border-color: #d5e4f7; }
+
+    .controls { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 20px; border-top: 1px solid #e7eee4; }
+    .control-left { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; flex: 1; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .field select { appearance: none; font-family: inherit; font-size: 14px; padding: 11px 38px 11px 14px; border: 1px solid #ccd9c8; border-radius: 10px; background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235f6f63' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; color: var(--ink); min-width: 240px; cursor: pointer; }
+    .field select:focus { outline: 2px solid #b9d9c4; border-color: var(--green); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { font-family: inherit; font-size: 14px; font-weight: 700; padding: 12px 20px; border-radius: 12px; border: none; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .btn-primary { background: var(--green); color: #fff; box-shadow: 0 6px 14px rgba(47, 125, 79, 0.25); }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-secondary { background: #f3f7f1; color: var(--ink); border: 1px solid #d5e2d1; }
+    .btn-secondary:hover { background: #eaf1e7; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid #dbe5d8; }
+    .btn-ghost:hover { background: #f7faf6; color: var(--ink); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: 0 4px 10px rgba(31,42,31,0.03); }
+    .panel h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+    .panel .desc { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+    .panel-header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; flex-wrap: wrap; }
+    .panel-header .meta { font-size: 11px; color: #7a8a7d; background: #f6f9f5; border: 1px solid #e6ece3; padding: 5px 8px; border-radius: 8px; }
+
+    .num-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .num-chip { display: flex; align-items: center; gap: 10px; padding: 10px 10px; background: #f8faf7; border: 1px solid #e6ece3; border-radius: 12px; min-width: 0; }
+    .num-chip .ball-sm { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #fff; flex-shrink: 0; box-shadow: inset 0 -2px 4px rgba(0,0,0,0.15), inset 0 2px 3px rgba(255,255,255,0.3); }
+    .num-chip .ball-sm.n1 { background: #e6b422; color: #5a4200; }
+    .num-chip .ball-sm.n10 { background: #3a8fd6; }
+    .num-chip .ball-sm.n20 { background: #e05a5a; }
+    .num-chip .ball-sm.n30 { background: #7a7a7a; }
+    .num-chip .ball-sm.n40 { background: #5fb83a; }
+    .num-chip .info { min-width: 0; }
+    .num-chip .count { display: block; font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .num-chip .sub { display: block; font-size: 11px; color: #7a8a7d; margin-top: 2px; }
+    .num-chip.hot { background: #fff8f7; border-color: #f1ddda; }
+    .num-chip.cold { background: #f6f9fd; border-color: #dbe8f6; }
+
+    .bar-list { display: flex; flex-direction: column; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 34px 1fr 42px; gap: 10px; align-items: center; }
+    .bar-label { font-size: 13px; font-weight: 700; color: #445548; font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: #edf2ea; border-radius: 999px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7bc08a, #3f8f5a); min-width: 0; }
+    .bar-fill.cold { background: linear-gradient(90deg, #9fc1ea, #5a8ec9); }
+    .bar-val { font-size: 12px; color: #5f6f63; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .legend span { font-size: 11px; color: #6a7a6d; display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .notes { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .criteria { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .criteria li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #445448; line-height: 1.7; }
+    .criteria .ic { width: 28px; height: 28px; background: #f0f6ed; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+    .formula { margin-top: 14px; padding: 14px 16px; background: #f7faf6; border: 1px solid #e5ece2; border-radius: 12px; font-size: 13px; color: #55665a; line-height: 1.7; }
+    .formula code { background: #eef3ec; padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+    .schedule-box { padding: 16px; background: #f7faf6; border: 1px solid #e5ece2; border-radius: 14px; margin-bottom: 14px; }
+    .schedule-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 13px; }
+    .schedule-row .k { color: var(--muted); }
+    .schedule-row .v { color: var(--ink); font-weight: 700; text-align: right; }
+    .schedule-row + .schedule-row { border-top: 1px dashed #dde7da; }
+
+    .notice { background: #fbfaf5; border: 1px solid #ebe5cf; border-radius: 16px; padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start; }
+    .notice-icon { font-size: 20px; line-height: 1; margin-top: 2px; }
+    .notice h4 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #6a5a2a; }
+    .notice p { margin: 0; font-size: 13px; color: #6f6755; line-height: 1.75; }
+
+    footer { margin-top: 28px; padding-top: 20px; border-top: 1px solid #dbe6d8; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #7a8a7d; }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); background: #2b3a2d; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; box-shadow: 0 10px 24px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 100; max-width: calc(100vw - 40px); text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .reco-item { grid-template-columns: 64px 1fr; }
+      .score-col { grid-column: 1 / -1; text-align: left; display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+      .score-badge { margin-bottom: 0; }
+      .match-tags { justify-content: flex-start; }
+      .grid-2, .notes { grid-template-columns: 1fr; }
+      .num-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .wrap { padding: 20px 16px 36px; }
+      .hero { padding: 24px 18px; }
+      .hero h2 { font-size: 24px; }
+      .ball { width: 46px; height: 46px; font-size: 18px; }
+      .balls { gap: 8px; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .control-left { flex-direction: column; align-items: stretch; }
+      .field select { width: 100%; min-width: 0; }
+      .actions { width: 100%; }
+      .actions .btn { flex: 1; justify-content: center; }
+      .update-note { text-align: left; }
+      .meta-badges { width: 100%; }
+      .badge { flex: 1; }
+      .num-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+      .ball { width: 40px; height: 40px; font-size: 16px; }
+      .balls { gap: 6px; }
+      .rank-num { width: 34px; height: 34px; font-size: 14px; }
+      .reco-item { padding: 14px 12px; gap: 10px; grid-template-columns: 52px 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🍀</div>
+        <div>
+          <h1>로또 <span>6/45</span> 주간 추천</h1>
+          <p>최근 100회 출현 빈도 분석 + 균형 점수 기반 추천 번호 TOP 5</p>
+        </div>
+      </div>
+      <div class="meta-badges">
+        <div class="badge">
+          <span class="label">이번 주 기준</span>
+          <span class="value" id="weekLabel">-</span>
+        </div>
+        <div class="badge">
+          <span class="label">다음 자동 업데이트</span>
+          <span class="value small" id="nextUpdateLabel">-</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>이번 주 자동 추천 (주간 갱신)</div>
+            <h2 id="hero-title">추천 번호 5세트 · 점수 높은 순</h2>
+            <p class="sub" id="heroSub">
+              현재 주차(<span id="weekLabelInline">-</span>) 기준으로 조합을 생성하고, <strong>균형 지표 + 선택한 빈도 전략</strong>을 반영해 점수가 높은 5세트를 보여줍니다.
+              같은 주차에는 같은 “이번 주 추천”이 표시되고, 다음 주가 되면 자동 갱신됩니다.
+            </p>
+          </div>
+          <div class="update-note">
+            다음 추첨일 (토)
+            <strong id="nextDraw">-</strong>
+            <span class="pill" id="modePill">주간 자동 추천</span>
+          </div>
+        </div>
+
+        <div class="reco-list" id="recoList" aria-live="polite" aria-label="추천 번호 5세트"></div>
+
+        <div class="controls">
+          <div class="control-left">
+            <div class="field">
+              <label for="basis">추천 방식</label>
+              <select id="basis">
+                <option value="weekly_balanced" selected>이번 주 자동 추천 (균형 중심)</option>
+                <option value="weekly_hot">이번 주 자동 추천 (핫번호 포함)</option>
+                <option value="weekly_cold">이번 주 자동 추천 (콜드번호 포함)</option>
+                <option value="weekly_mixed">이번 주 자동 추천 (핫+콜드 혼합)</option>
+                <option value="fresh_balanced">새로 추천 (균형 중심)</option>
+                <option value="fresh_hot">새로 추천 (핫번호 포함)</option>
+                <option value="fresh_cold">새로 추천 (콜드번호 포함)</option>
+                <option value="fresh_mixed">새로 추천 (핫+콜드 혼합)</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-ghost" id="copyBtn" type="button">번호 복사</button>
+            <button class="btn btn-secondary" id="weeklyBtn" type="button">이번 주 추천 보기</button>
+            <button class="btn btn-primary" id="regenBtn" type="button">새로 추천받기</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="panel" aria-labelledby="hot-title">
+          <div class="panel-header">
+            <div>
+              <h3 id="hot-title">🔥 최근 100회 가장 많이 나온 번호</h3>
+              <p class="desc">최근 100회(1155회~1254회) 당첨번호 기준 출현 횟수 상위 번호입니다.</p>
+            </div>
+            <div class="meta" id="hotMeta">기준: 1155~1254회</div>
+          </div>
+          <div class="num-grid" id="hotGrid"></div>
+          <div class="legend">
+            <span><i style="background:#f2d3cd"></i>핫번호(출현 빈도 높음)</span>
+            <span><i style="background:#edf2ea"></i>참고용 통계 (미래 당첨 보장 X)</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="cold-title">
+          <div class="panel-header">
+            <div>
+              <h3 id="cold-title">🧊 최근 100회 가장 적게 나온 번호</h3>
+              <p class="desc">최근 100회(1155회~1254회) 기준 출현 횟수가 낮은 번호입니다. “곧 나온다”는 의미는 아닙니다.</p>
+            </div>
+            <div class="meta" id="coldMeta">기준: 1155~1254회</div>
+          </div>
+          <div class="num-grid" id="coldGrid"></div>
+          <div class="legend">
+            <span><i style="background:#dbe8f6"></i>콜드번호(출현 빈도 낮음)</span>
+            <span><i style="background:#edf2ea"></i>표본은 최근 100회</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="notes">
+        <section class="panel" aria-labelledby="criteria-title">
+          <h3 id="criteria-title">추천 방식 / 점수 기준</h3>
+          <p class="desc" style="margin-bottom:10px;">“확률 높은 번호”는 과학적으로 확정할 수 없기 때문에, 아래 기준으로 <strong>참고용 점수</strong>를 매겨 순위를 정합니다.</p>
+          <ul class="criteria">
+            <li><span class="ic" aria-hidden="true">⚖️</span><span><strong>균형 점수</strong>: 합계(100~175 선호), 홀짝/저고 균형, 구간 분산, 연속번호 과다 감점</span></li>
+            <li><span class="ic" aria-hidden="true">🔥</span><span><strong>핫번호 포함</strong>: 최근 100회 많이 나온 번호를 조합에 일정 개수 포함하도록 가중</span></li>
+            <li><span class="ic" aria-hidden="true">🧊</span><span><strong>콜드번호 포함</strong>: 최근 100회 적게 나온 번호를 조합에 일정 개수 포함하도록 가중</span></li>
+            <li><span class="ic" aria-hidden="true">🧩</span><span><strong>핫+콜드 혼합</strong>: 핫번호와 콜드번호를 함께 섞어 편중을 줄인 조합 생성</span></li>
+            <li><span class="ic" aria-hidden="true">🗓️</span><span><strong>주간 자동 갱신</strong>: ISO 주차(연도+주차) 기준으로 “이번 주 추천”이 자동 변경</span></li>
+          </ul>
+          <div class="formula">
+            <strong>예측/추천 원리(구현):</strong> 후보 조합을 여러 개 생성 → 각 조합에 균형 점수 계산 → 선택한 방식(핫/콜드/혼합)에 따라 해당 번호 포함 여부에 가산점 부여 → 상위 5세트 표시.<br />
+            <code>최종점수 = 균형점수 + 빈도전략 보너스(소폭)</code> (보너스는 참고용이며 당첨확률 상승을 의미하지 않음)
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="schedule-title">
+          <h3 id="schedule-title">업데이트 / 데이터 기준</h3>
+          <div class="schedule-box">
+            <div class="schedule-row"><span class="k">기준 주차</span><span class="v" id="infoWeek">-</span></div>
+            <div class="schedule-row"><span class="k">추천 생성 시각</span><span class="v" id="infoGenerated">-</span></div>
+            <div class="schedule-row"><span class="k">다음 자동 업데이트</span><span class="v" id="infoNextUpdate">-</span></div>
+            <div class="schedule-row"><span class="k">다음 로또 추첨일</span><span class="v" id="infoNextDraw">-</span></div>
+            <div class="schedule-row"><span class="k">빈도 데이터 기준</span><span class="v" id="infoDataRange">최근 100회 (1155~1254회)</span></div>
+          </div>
+          <p class="desc" style="margin:0;">
+            이 페이지는 서버 없이 브라우저에서 계산되므로, 페이지를 열면 현재 주차 기준으로 자동 추천이 갱신됩니다.
+            빈도 통계는 페이지에 내장된 최근 100회 데이터(1155~1254회)를 기준으로 표시됩니다.
+          </p>
+        </section>
+      </div>
+
+      <div class="notice" role="note">
+        <div class="notice-icon" aria-hidden="true">⚠️</div>
+        <div>
+          <h4>중요 안내 (필독)</h4>
+          <p>
+            로또 6/45 당첨 번호는 매 회차 <strong>완전 무작위</strong>로 추첨됩니다. 최근에 많이/적게 나왔다는 사실은 다음 회차 당첨 확률을 보장하거나 바꾸지 않습니다.
+            본 페이지의 “핫/콜드 번호”, “추천 점수”, “순위”는 <strong>통계 정리 및 오락/참고용</strong> 기능입니다.
+            당첨을 보장하지 않으며, 구매 결정과 책임은 본인에게 있습니다.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div>© 2026 로또 6/45 주간 추천 · 오락/참고용 번호 생성 도구</div>
+      <div>동행복권과 무관한 비공식 페이지입니다.</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Recent 100 draws frequency snapshot (1155~1254), computed from smok95/lotto results dataset.
+      var FREQ_SNAPSHOT = {
+        range: { from: 1155, to: 1254, count: 100 },
+        freq: {
+          1:13,2:11,3:14,4:11,5:11,6:13,7:14,8:12,9:14,10:9,11:11,12:13,13:17,14:9,15:14,16:20,17:10,18:17,19:14,20:14,
+          21:10,22:11,23:16,24:17,25:15,26:10,27:21,28:19,29:13,30:11,31:15,32:12,33:12,34:11,35:11,36:13,37:13,38:19,39:15,40:12,
+          41:13,42:16,43:10,44:12,45:12
+        }
+      };
+
+      var recoListEl = document.getElementById('recoList');
+      var basisEl = document.getElementById('basis');
+      var copyBtn = document.getElementById('copyBtn');
+      var weeklyBtn = document.getElementById('weeklyBtn');
+      var regenBtn = document.getElementById('regenBtn');
+      var toastEl = document.getElementById('toast');
+
+      var currentSets = [];
+      var currentMode = 'weekly_balanced';
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function formatDate(d) { return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()); }
+      function formatDateTime(d) { return formatDate(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+      function getISOWeek(date) {
+        var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        var dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        var yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        var weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        return { year: d.getUTCFullYear(), week: weekNo };
+      }
+      function getNextMonday(from) {
+        var d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+        var day = d.getDay();
+        var diff = (8 - day) % 7;
+        if (diff === 0) diff = 7;
+        d.setDate(d.getDate() + diff);
+        return d;
+      }
+      function getNextSaturday(from) {
+        var d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+        var day = d.getDay();
+        var diff = (6 - day + 7) % 7;
+        d.setDate(d.getDate() + diff);
+        return d;
+      }
+      function seededRandom(seed) {
+        var s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+      function getWeeklySeed(modeKey) {
+        var now = new Date();
+        var wk = getISOWeek(now);
+        var modeOffset = { weekly_balanced: 11, weekly_hot: 22, weekly_cold: 33, weekly_mixed: 44 }[modeKey] || 11;
+        return wk.year * 1000 + wk.week * 10 + modeOffset;
+      }
+
+      function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
+      function shuffle(arr, randFn) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(randFn() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function sample(arr, n, randFn) { return shuffle(arr, randFn).slice(0, n); }
+      function uniqueSorted(nums) { return Array.from(new Set(nums)).sort(function (a,b){ return a-b; }); }
+      function sum(arr) { return arr.reduce(function (s,n){ return s+n; }, 0); }
+      function countOdd(arr) { return arr.filter(function(n){ return n % 2 === 1; }).length; }
+      function ballColorClass(n) {
+        if (n <= 10) return 'n1';
+        if (n <= 20) return 'n10';
+        if (n <= 30) return 'n20';
+        if (n <= 40) return 'n30';
+        return 'n40';
+      }
+
+      function getFreqArray() {
+        var arr = [];
+        for (var n = 1; n <= 45; n++) arr.push({ n: n, c: FREQ_SNAPSHOT.freq[n] || 0 });
+        return arr;
+      }
+      function getHotNumbers(topN) {
+        return getFreqArray().sort(function(a,b){ return b.c - a.c || a.n - b.n; }).slice(0, topN).map(function(x){ return x.n; });
+      }
+      function getColdNumbers(topN) {
+        return getFreqArray().sort(function(a,b){ return a.c - b.c || a.n - b.n; }).slice(0, topN).map(function(x){ return x.n; });
+      }
+
+      var HOT_SET = getHotNumbers(10);
+      var COLD_SET = getColdNumbers(10);
+      var HOT_SET_15 = getHotNumbers(15);
+      var COLD_SET_15 = getColdNumbers(15);
+
+      function analyze(combo) {
+        var s = sum(combo);
+        var odd = countOdd(combo);
+        var even = combo.length - odd;
+        var low = combo.filter(function(n){ return n <= 22; }).length;
+        var high = combo.length - low;
+        var consec = 0;
+        for (var i = 1; i < combo.length; i++) { if (combo[i] === combo[i-1] + 1) consec++; }
+        var buckets = [0,0,0,0,0];
+        combo.forEach(function(n){ var b = Math.floor((n-1)/10); if (b > 4) b = 4; buckets[b]++; });
+        var covered = buckets.filter(function(b){ return b > 0; }).length;
+        var hotHits = combo.filter(function(n){ return HOT_SET.indexOf(n) !== -1; }).length;
+        var coldHits = combo.filter(function(n){ return COLD_SET.indexOf(n) !== -1; }).length;
+        return { sum:s, odd:odd, even:even, low:low, high:high, consec:consec, buckets:buckets, covered:covered, hotHits:hotHits, coldHits:coldHits };
+      }
+
+      function scoreCombo(combo, mode) {
+        var a = analyze(combo);
+        var score = 0;
+        var sumDiff = Math.abs(a.sum - 138);
+        score += Math.max(0, 30 - sumDiff * 0.55);
+        var oddScoreMap = {3:25,2:18,4:18,1:7,5:7,0:0,6:0};
+        var lhScoreMap = {3:20,2:15,4:15,1:6,5:6,0:0,6:0};
+        score += oddScoreMap[a.odd] || 0;
+        score += lhScoreMap[a.low] || 0;
+        score += a.covered * 3;
+        var distPenalty = 0;
+        a.buckets.forEach(function(b){ if (b >= 3) distPenalty += (b-2) * 4; if (b === 0) distPenalty += 1; });
+        score -= distPenalty;
+        score -= a.consec * 4;
+        if (a.sum >= 120 && a.sum <= 160) score += 5;
+        if (a.sum >= 130 && a.sum <= 150) score += 5;
+
+        // Strategy bonus (small, for reference/ranking only)
+        var bonus = 0;
+        if (mode === 'hot') {
+          bonus += Math.min(a.hotHits, 4) * 2.2;
+          if (a.hotHits >= 2 && a.hotHits <= 4) bonus += 2;
+          if (a.hotHits === 0) bonus -= 4;
+        } else if (mode === 'cold') {
+          bonus += Math.min(a.coldHits, 4) * 2.2;
+          if (a.coldHits >= 1 && a.coldHits <= 3) bonus += 2;
+          if (a.coldHits === 0) bonus -= 4;
+        } else if (mode === 'mixed') {
+          bonus += Math.min(a.hotHits, 3) * 1.5;
+          bonus += Math.min(a.coldHits, 3) * 1.5;
+          if (a.hotHits >= 1 && a.coldHits >= 1) bonus += 3;
+          if (a.hotHits >= 2 && a.coldHits >= 2) bonus += 2;
+        } else { // balanced
+          bonus += Math.min(a.hotHits, 2) * 0.6;
+          bonus += Math.min(a.coldHits, 2) * 0.6;
+        }
+        score += bonus;
+
+        if (score < 0) score = 0;
+        if (score > 100) score = 100;
+        return Math.round(score * 10) / 10;
+      }
+
+      function generateBalanced(randFn) {
+        var rangesArr = [range(1,10), range(11,20), range(21,30), range(31,40), range(41,45)];
+        var picks = [];
+        for (var i = 0; i < rangesArr.length; i++) {
+          picks.push(rangesArr[i][Math.floor(randFn() * rangesArr[i].length)]);
+        }
+        while (picks.length < 6) {
+          var n = Math.floor(randFn() * 45) + 1;
+          if (picks.indexOf(n) === -1) picks.push(n);
+        }
+        return uniqueSorted(picks).slice(0, 6);
+      }
+
+      function generateRandomCombo(randFn) {
+        var nums = range(1,45);
+        for (var i = nums.length - 1; i > 0; i--) {
+          var j = Math.floor(randFn() * (i + 1));
+          var t = nums[i]; nums[i] = nums[j]; nums[j] = t;
+        }
+        return uniqueSorted(nums.slice(0, 6));
+      }
+
+      function pickFromPool(pool, count, existing, randFn) {
+        var picked = [];
+        var shuffled = shuffle(pool, randFn);
+        for (var i = 0; i < shuffled.length && picked.length < count; i++) {
+          var n = shuffled[i];
+          if (existing.indexOf(n) === -1 && picked.indexOf(n) === -1) picked.push(n);
+        }
+        return picked;
+      }
+
+      function generateByMode(mode, randFn) {
+        var picks = [];
+        var all = range(1,45);
+        if (mode === 'hot') {
+          picks = picks.concat(pickFromPool(HOT_SET_15, 3, picks, randFn)); // include 3 hot numbers
+          picks = picks.concat(pickFromPool(all, 3, picks, randFn));
+        } else if (mode === 'cold') {
+          picks = picks.concat(pickFromPool(COLD_SET_15, 2, picks, randFn)); // include 2 cold numbers
+          picks = picks.concat(pickFromPool(all, 4, picks, randFn));
+        } else if (mode === 'mixed') {
+          picks = picks.concat(pickFromPool(HOT_SET_15, 2, picks, randFn));
+          picks = picks.concat(pickFromPool(COLD_SET_15, 2, picks, randFn));
+          picks = picks.concat(pickFromPool(all, 2, picks, randFn));
+        } else {
+          // balanced with slight exposure to hot/cold for realism
+          if (randFn() < 0.55) picks = picks.concat(pickFromPool(HOT_SET_15, 1, picks, randFn));
+          if (randFn() < 0.45) picks = picks.concat(pickFromPool(COLD_SET_15, 1, picks, randFn));
+          var base = generateBalanced(randFn);
+          for (var i = 0; i < base.length && picks.length < 6; i++) {
+            if (picks.indexOf(base[i]) === -1) picks.push(base[i]);
+          }
+          while (picks.length < 6) {
+            var n = Math.floor(randFn() * 45) + 1;
+            if (picks.indexOf(n) === -1) picks.push(n);
+          }
+        }
+        // Fill if short
+        while (picks.length < 6) {
+          var nn = Math.floor(randFn() * 45) + 1;
+          if (picks.indexOf(nn) === -1) picks.push(nn);
+        }
+        // Trim and unique
+        picks = uniqueSorted(picks);
+        while (picks.length < 6) {
+          var n2 = Math.floor(randFn() * 45) + 1;
+          if (picks.indexOf(n2) === -1) picks.push(n2);
+          picks = uniqueSorted(picks);
+        }
+        return picks.slice(0, 6);
+      }
+
+      function buildRecommendationSets(randFn, mode, count) {
+        var target = count || 5;
+        var poolSize = 420;
+        var candidates = [];
+        var seen = {};
+        for (var i = 0; i < poolSize; i++) {
+          var combo = generateByMode(mode, randFn);
+          var key = combo.join(',');
+          if (seen[key] || combo.length !== 6) continue;
+          seen[key] = true;
+          candidates.push({ numbers: combo, score: scoreCombo(combo, mode), analysis: analyze(combo) });
+        }
+        candidates.sort(function(a,b){
+          if (b.score !== a.score) return b.score - a.score;
+          var da = Math.abs(a.analysis.sum - 138);
+          var db = Math.abs(b.analysis.sum - 138);
+          if (da !== db) return da - db;
+          return b.analysis.covered - a.analysis.covered;
+        });
+
+        var picked = [];
+        for (var c = 0; c < candidates.length && picked.length < target; c++) {
+          var cand = candidates[c];
+          var tooSimilar = false;
+          for (var p = 0; p < picked.length; p++) {
+            if (countOverlap(cand.numbers, picked[p].numbers) >= 5) { tooSimilar = true; break; }
+          }
+          if (!tooSimilar) picked.push(cand);
+        }
+        for (var c2 = 0; c2 < candidates.length && picked.length < target; c2++) {
+          var exists = picked.some(function(p){ return p.numbers.join(',') === candidates[c2].numbers.join(','); });
+          if (!exists) picked.push(candidates[c2]);
+        }
+        return picked.slice(0, target);
+      }
+
+      function countOverlap(a,b) {
+        var n = 0; for (var i=0;i<a.length;i++){ if (b.indexOf(a[i]) !== -1) n++; } return n;
+      }
+
+      function modeLabel(mode) {
+        return ({balanced:'균형 중심', hot:'핫번호 포함', cold:'콜드번호 포함', mixed:'핫+콜드 혼합'})[mode] || mode;
+      }
+
+      function getSelectedConfig() {
+        var v = basisEl.value;
+        var isWeekly = v.indexOf('weekly_') === 0;
+        var mode = v.replace('weekly_','').replace('fresh_','');
+        return { isWeekly: isWeekly, mode: mode, key: v };
+      }
+
+      function renderSets(sets, animate, mode) {
+        recoListEl.innerHTML = '';
+        sets.forEach(function(item, index) {
+          var row = document.createElement('div');
+          row.className = 'reco-item' + (index === 0 ? ' top1' : '');
+
+          var rank = document.createElement('div');
+          rank.className = 'rank';
+          var rankNum = document.createElement('div');
+          rankNum.className = 'rank-num';
+          rankNum.textContent = String(index + 1);
+          var rankLabel = document.createElement('div');
+          rankLabel.className = 'rank-label';
+          rankLabel.innerHTML = '<strong>TOP ' + (index + 1) + '</strong>' + (index === 0 ? '추천 1순위' : '추천 순위');
+          rank.appendChild(rankNum);
+          rank.appendChild(rankLabel);
+
+          var balls = document.createElement('div');
+          balls.className = 'balls';
+          item.numbers.forEach(function(n, bi) {
+            var b = document.createElement('div');
+            b.className = 'ball ' + ballColorClass(n) + (animate ? ' pop' : '');
+            b.textContent = n;
+            b.style.animationDelay = (animate ? ((index * 0.04) + (bi * 0.04)) : 0) + 's';
+            b.setAttribute('aria-label', n + '번');
+            balls.appendChild(b);
+          });
+
+          var scoreCol = document.createElement('div');
+          scoreCol.className = 'score-col';
+          var badge = document.createElement('div');
+          badge.className = 'score-badge';
+          badge.textContent = '추천 점수 ' + item.score.toFixed(1);
+          var meta = document.createElement('div');
+          meta.className = 'score-meta';
+          var a = item.analysis;
+          meta.innerHTML = '합계 ' + a.sum + ' · 홀짝 ' + a.odd + ':' + a.even + ' · 저고 ' + a.low + ':' + a.high;
+          var tags = document.createElement('div');
+          tags.className = 'match-tags';
+          var hotTag = document.createElement('span');
+          hotTag.className = 'tag hot';
+          hotTag.textContent = '핫번호 ' + a.hotHits + '개';
+          var coldTag = document.createElement('span');
+          coldTag.className = 'tag cold';
+          coldTag.textContent = '콜드번호 ' + a.coldHits + '개';
+          tags.appendChild(hotTag);
+          tags.appendChild(coldTag);
+
+          scoreCol.appendChild(badge);
+          scoreCol.appendChild(meta);
+          scoreCol.appendChild(tags);
+
+          row.appendChild(rank);
+          row.appendChild(balls);
+          row.appendChild(scoreCol);
+          recoListEl.appendChild(row);
+        });
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+      }
+
+      function generateAndRender(animate) {
+        var cfg = getSelectedConfig();
+        var randFn = cfg.isWeekly ? seededRandom(getWeeklySeed(cfg.key)) : Math.random;
+        currentSets = buildRecommendationSets(randFn, cfg.mode, 5);
+        currentMode = cfg.key;
+        renderSets(currentSets, animate, cfg.mode);
+        updateModeUI(cfg);
+        return cfg;
+      }
+
+      function updateModeUI(cfg) {
+        var isWeekly = cfg.isWeekly;
+        var label = modeLabel(cfg.mode);
+        document.getElementById('modePill').textContent = (isWeekly ? '주간 자동 추천' : '새로 생성') + ' · ' + label;
+        document.getElementById('infoMode').textContent = (isWeekly ? '이번 주 자동 추천' : '새로 생성(무작위)') + ' / ' + label;
+        document.getElementById('infoGenerated').textContent = formatDateTime(new Date());
+        var sub = document.getElementById('heroSub');
+        sub.innerHTML = '현재 주차(<span id="weekLabelInline">' + getWeekText() + '</span>) 기준으로 조합을 생성하고, <strong>균형 지표 + ' + label + '</strong> 전략을 반영해 점수가 높은 5세트를 보여줍니다. ' +
+          (isWeekly ? '같은 주차에는 같은 “이번 주 추천”이 표시되고, 다음 주가 되면 자동 갱신됩니다.' : '“새로 추천”은 버튼을 누를 때마다 새 조합이 생성됩니다.');
+      }
+
+      function getWeekText() {
+        var wk = getISOWeek(new Date());
+        return wk.year + '년 ' + wk.week + '주차';
+      }
+
+      function copyNumbers() {
+        if (!currentSets.length) { showToast('추천 번호가 없습니다.'); return; }
+        var wk = getISOWeek(new Date());
+        var cfg = getSelectedConfig();
+        var lines = [];
+        lines.push('[로또 6/45 추천번호 ' + wk.year + '년 ' + wk.week + '주차]');
+        lines.push('방식: ' + (cfg.isWeekly ? '주간 자동 추천' : '새로 생성') + ' / ' + modeLabel(cfg.mode));
+        lines.push('빈도 기준: 최근 100회 (' + FREQ_SNAPSHOT.range.from + '~' + FREQ_SNAPSHOT.range.to + '회)');
+        currentSets.forEach(function(item, i) {
+          lines.push('TOP ' + (i+1) + ': ' + item.numbers.join(', ') + ' (점수 ' + item.score.toFixed(1) + ', 핫 ' + item.analysis.hotHits + ' / 콜드 ' + item.analysis.coldHits + ')');
+        });
+        lines.push('* 무작위 추첨 특성상 당첨을 보장하지 않습니다. (참고용)');
+        var text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function(){ showToast('추천 번호 5세트가 복사되었습니다.'); }).catch(function(){ fallbackCopy(text); });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('추천 번호 5세트가 복사되었습니다.'); }
+        catch (e) { showToast('복사에 실패했습니다.'); }
+        document.body.removeChild(ta);
+      }
+
+      function renderFreqPanels() {
+        var hot = getFreqArray().sort(function(a,b){ return b.c - a.c || a.n - b.n; }).slice(0, 10);
+        var cold = getFreqArray().sort(function(a,b){ return a.c - b.c || a.n - b.n; }).slice(0, 10);
+        var hotGrid = document.getElementById('hotGrid');
+        var coldGrid = document.getElementById('coldGrid');
+        hotGrid.innerHTML = '';
+        coldGrid.innerHTML = '';
+        hot.forEach(function(item) { hotGrid.appendChild(makeChip(item, 'hot')); });
+        cold.forEach(function(item) { coldGrid.appendChild(makeChip(item, 'cold')); });
+
+        var rangeText = '기준: ' + FREQ_SNAPSHOT.range.from + '~' + FREQ_SNAPSHOT.range.to + '회 (' + FREQ_SNAPSHOT.range.count + '회)';
+        document.getElementById('hotMeta').textContent = rangeText;
+        document.getElementById('coldMeta').textContent = rangeText;
+        document.getElementById('infoDataRange').textContent = '최근 ' + FREQ_SNAPSHOT.range.count + '회 (' + FREQ_SNAPSHOT.range.from + '~' + FREQ_SNAPSHOT.range.to + '회)';
+      }
+
+      function makeChip(item, kind) {
+        var div = document.createElement('div');
+        div.className = 'num-chip ' + (kind || '');
+        var ball = document.createElement('div');
+        ball.className = 'ball-sm ' + ballColorClass(item.n);
+        ball.textContent = item.n;
+        var info = document.createElement('div');
+        info.className = 'info';
+        var count = document.createElement('span');
+        count.className = 'count';
+        count.textContent = item.c + '회';
+        var sub = document.createElement('span');
+        sub.className = 'sub';
+        sub.textContent = kind === 'hot' ? '많이 출현' : '적게 출현';
+        info.appendChild(count);
+        info.appendChild(sub);
+        div.appendChild(ball);
+        div.appendChild(info);
+        return div;
+      }
+
+      function initMeta() {
+        var now = new Date();
+        var wk = getISOWeek(now);
+        var nextMon = getNextMonday(now);
+        var nextSat = getNextSaturday(now);
+        var weekText = wk.year + '년 ' + wk.week + '주차';
+        var days = ['일','월','화','수','목','금','토'];
+        document.getElementById('weekLabel').textContent = weekText;
+        document.getElementById('weekLabelInline').textContent = weekText;
+        document.getElementById('nextUpdateLabel').textContent = formatDate(nextMon) + ' (월)';
+        document.getElementById('nextDraw').textContent = formatDate(nextSat) + ' (' + days[nextSat.getDay()] + ')';
+        document.getElementById('infoWeek').textContent = weekText;
+        document.getElementById('infoNextUpdate').textContent = formatDate(nextMon) + ' (월) 00:00';
+        document.getElementById('infoNextDraw').textContent = formatDate(nextSat) + ' (' + days[nextSat.getDay()] + ')';
+      }
+
+      weeklyBtn.addEventListener('click', function() {
+        var mode = getSelectedConfig().mode;
+        basisEl.value = 'weekly_' + mode;
+        generateAndRender(true);
+        showToast('이번 주 자동 추천을 표시했습니다.');
+      });
+      regenBtn.addEventListener('click', function() {
+        var mode = getSelectedConfig().mode;
+        basisEl.value = 'fresh_' + mode;
+        generateAndRender(true);
+        showToast('새 추천 번호 5세트를 생성했습니다.');
+      });
+      copyBtn.addEventListener('click', copyNumbers);
+      basisEl.addEventListener('change', function() {
+        generateAndRender(true);
+      });
+
+      initMeta();
+      renderFreqPanels();
+      basisEl.value = 'weekly_balanced';
+      generateAndRender(true);
+    })();
+  </script>
+</body>
+</html>
